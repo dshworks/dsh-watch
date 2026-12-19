@@ -62,6 +62,9 @@ function assertV4Source(message) {
  * `calls.map` over `tool-call` blocks, `JSON.parse` of each block's string
  * `arguments`, and `signal`/`agent` passed through. A single-call request has
  * no `calls`, so it throws there, wrapped the way master wraps it.
+ *
+ * `registry: 'root'` is the same batch `execute` behind dsh 0.2.3-alpha.3's
+ * rename of `setExecutor` to `setRoot` (still the shape at dsh-v0.3.0-rc.4).
  */
 function makeCtx({ shell, initiator, executeResult, registry = 'single' } = {}) {
   const captured = {
@@ -105,8 +108,9 @@ function makeCtx({ shell, initiator, executeResult, registry = 'single' } = {}) 
   const ctx = {
     tools: {
       register: (tool) => void captured.tools.set(tool.name, tool),
-      execute: registry === 'batch' ? executeBatch : runOne,
+      execute: registry === 'single' ? runOne : executeBatch,
       ...registry === 'batch' ? { setExecutor: () => {} } : {},
+      ...registry === 'root' ? { setRoot: () => {} } : {},
     },
     systemPrompt: { section: (section) => void captured.sections.push(section) },
     jobs: {
@@ -620,6 +624,19 @@ describe('standing watches', () => {
     expect(captured.executed[0]).toMatchObject({ name: 'watch', arguments: { source: 'file', path, label: 'ecosystem' } })
     expect(captured.executed[0].agent).toBe(agent)
     expect(captured.jobs[0].spec.owner).toBe(agent.id)
+  })
+
+  it('arms through the root registry of dsh 0.2.3-alpha.3 and 0.3', async () => {
+    const path = join(dir, 'root.log')
+    writeFileSync(path, '')
+    const { ctx, captured } = makeCtx({ registry: 'root' })
+    apply(ctx, standing([{ source: 'file', path, pattern: 'NEW', label: 'ecosystem' }]))
+    const agent = makeAgent('idle')
+    await captured.listeners.get('agent/created')({ agent, source: 'startup' })
+    await vi.waitFor(() => expect(captured.jobs.length).toBe(1))
+    expect(captured.warnings).toEqual([])
+    expect(captured.executed[0]).toMatchObject({ name: 'watch', arguments: { source: 'file', path, label: 'ecosystem' } })
+    expect(captured.executed[0].agent).toBe(agent)
   })
 
   it('reads a rejection off the batch result', async () => {

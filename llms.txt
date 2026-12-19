@@ -8,7 +8,7 @@
 
 npm: `@dshworks/dsh-watch` (scoped; the bundle patch's `name` must match it).
 Install: `dsh plugin --profile web add @dshworks/dsh-watch`. Needs dsh 0.1.7 or
-later (peer range `^0.1.7-alpha.1 || ^0.2.0-rc.1`); dsh's install gate refuses
+later (peer range `^0.1.7-alpha.1 || ^0.2.0-rc.1 || ^0.3.0-rc.1`); dsh's install gate refuses
 it on an older host.
 
 ## The two exports
