@@ -2,17 +2,33 @@
 
 ## 0.2.4
 
-- **Standing watches keep arming after dsh's tool-executor split.** On
-  deepseek-harness master after 0.2.1-rc.3, `ctx.tools.execute` takes a raw
-  model batch (`{ calls, signal, agent }`) and resolves
+Runs on dsh 0.1.7, 0.2 and 0.3. On dsh 0.2.2, 0.2.3 installs and then arms
+no standing watch, without a word; dsh 0.3 refuses 0.2.3 outright.
+
+- **Standing watches keep arming after dsh's tool-executor split.** From
+  dsh 0.2.2-rc.1, `ctx.tools.execute` takes a raw model batch
+  (`{ calls, signal, agent }`) and resolves
   `{ results: [{ callId, result }] }`. Sent the old single-call shape it
   throws on the missing `calls`, so every `autoArm` watch would fail with a
   warning and nothing else. `autoArm` now sends the batch shape when the
   registry has `setExecutor` (which arrived in the same change) and the
   single call otherwise. Checked live on 0.2.1-rc.2 and rc.3 (a standing
-  watch armed and its lines arrived); the batch side is checked against a
-  test double that reads what master's `executeToolBatch` reads, because no
-  published dsh has it yet.
+  watch armed and its lines arrived), and on 0.2.2-rc.3 and rc.5 (armed in
+  2 s; 0.2.3 never armed).
+- **And after its rename.** dsh 0.2.3-alpha.3 renamed `setExecutor` to
+  `setRoot` and kept the batch shape (upgrade guide
+  `v0.2.3-alpha.2/tool-registry-roots`). Keyed on `setExecutor` alone, the
+  fix above sent the single call again on dsh 0.3: no standing watch armed
+  on 0.3.0-rc.4 in 30 s, and nothing was logged. The batch shape now goes
+  to any registry with `setExecutor` or `setRoot`. On 0.3.0-rc.4 a standing
+  watch armed in 2 s, and with a real `deepseek-flash` its line came back as
+  a `dsh-watch` notice that woke the daemon's agent.
+- **Peer ranges add dsh 0.3:** `@deepseek-ai/dsh-llm` and
+  `@deepseek-ai/dsh-tools` are `^0.1.7-alpha.1 || ^0.2.0-rc.1 || ^0.3.0-rc.1`.
+  dsh 0.3.0-rc.4 refused 0.2.3 at `dsh plugin add` (#15). Nothing else the
+  plugin or the daemon calls moved between 0.2.2-rc.5 and 0.3.0-rc.4: jobs,
+  the shell executor, the agent registry's `create`, `agent/created`,
+  `agent/inbox/claimed`, and the session store's `flush`.
 
 ## 0.2.3 — 2026-09-29
 

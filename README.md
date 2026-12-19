@@ -40,7 +40,7 @@ dsh --profile web
 `dsh plugin` forwards to pnpm, so pnpm must be on PATH. Nothing else to
 configure — the `watch` tool is available in the next session.
 
-Needs dsh 0.1.7 or later (the 0.1.7 and 0.2.0 lines). dsh checks the
+Needs dsh 0.1.7 or later (the 0.1.7, 0.2 and 0.3 lines). dsh checks the
 plugin's harness peer ranges before it installs anything, so an older host
 refuses it up front instead of loading a plugin written for another API.
 
@@ -237,6 +237,12 @@ watcher. For 0.2.3 (2026-09-29, `deepseek-flash`, on dsh 0.1.7-rc.2 and
 - `job_kill` disarming it
 - every notice persisted to the v4 session log under the `dsh-watch` source
   kind
+
+For 0.2.4 (2026-12-19, `deepseek-flash`, on dsh 0.3.0-rc.4 from npm, Node 24):
+a standing command watch armed within 2 s of boot, its line came back to the
+idle daemon agent as a `dsh-watch` notice, and the model answered it. The same
+package arms on 0.2.2-rc.5. Without the 0.2.4 fix, no standing watch arms on
+0.3.0-rc.4, and nothing says so.
 
 `node scripts/check-dsh-release.mjs` repeats the install half daily against
 dsh `latest` (and `next`, as an advisory). It fails when dsh's compatibility
