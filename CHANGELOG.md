@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.4
+## 0.2.4 — 2026-12-22
 
 Runs on dsh 0.1.7, 0.2 and 0.3. On dsh 0.2.2, 0.2.3 installs and then arms
 no standing watch, without a word; dsh 0.3 refuses 0.2.3 outright.
