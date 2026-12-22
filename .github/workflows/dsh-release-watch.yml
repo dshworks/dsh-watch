@@ -75,7 +75,30 @@ jobs:
             --description "A dsh release moved out from under this plugin"
           open=$(gh issue list --label dsh-release --state open --limit 1 --json number --jq '.[0].number')
           if [ -n "$open" ]; then
-            gh issue comment "$open" --body-file issue.md
+            # Comment when the verdict moves, not on every day it stands. The
+            # `- ok` / `- FAIL` lines name the versions; the rest of the report
+            # carries scratch paths that differ on every run.
+            verdict() { grep -E '^- (ok|FAIL) ' | sort; }
+            said=$(gh issue view "$open" --json body,comments \
+              --jq '[.body, (.comments[] | select(.author.login == "github-actions") | .body)] | last' | verdict)
+            if [ "$said" = "$(verdict < issue.md)" ]; then
+              echo "#$open already says this"
+            else
+              gh issue comment "$open" --body-file issue.md
+            fi
           else
             gh issue create --title "A dsh release moved out from under this plugin" --label dsh-release --body-file issue.md
+          fi
+
+      # Only this run reads the published package, so only it can say the issue
+      # is over.
+      - if: github.event_name != 'pull_request' && steps.check.outputs.status == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh issue list --label dsh-release --state open --limit 1 --json number --jq '.[0].number')
+          if [ -n "$open" ]; then
+            { echo "Clear again:"; echo; cat report.md; } > clear.md
+            gh issue comment "$open" --body-file clear.md
+            gh issue close "$open"
           fi
