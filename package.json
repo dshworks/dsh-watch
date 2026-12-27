@@ -70,7 +70,7 @@
     "@deepseek-ai/dsh-llm": "^0.1.7-rc.2",
     "@deepseek-ai/dsh-tools": "^0.1.7-rc.2",
     "@deepseek-ai/schemastery": "^3.18.4",
-    "vitest": "^3.2.4"
+    "vitest": "^4.1.12"
   },
   "engines": {
     "node": ">=20"
