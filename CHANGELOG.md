@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Installs on dsh 0.4.** The `dsh-llm` and `dsh-tools` peers add
+  `^0.4.0-rc.1`; dsh 0.4.0-rc.1 (npm `latest` since 2026-12-27) refused 0.2.4 at
+  `dsh plugin add`. No code change: `setRoot` and the batch shape that standing
+  watches need are still there. Checked on 0.4.0-rc.1 with the packed plugin: a
+  standing watch armed within 1 s of boot, its line reached the idle daemon
+  agent, and `deepseek-flash` answered it.
+
 ## 0.2.4 — 2026-12-22
 
 Runs on dsh 0.1.7, 0.2 and 0.3. On dsh 0.2.2, 0.2.3 installs and then arms
